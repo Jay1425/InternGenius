@@ -30,7 +30,7 @@ def create_app():
 		# Ensure upload subfolders exist
 		upload_root = app.config.get('UPLOAD_FOLDER')
 		if upload_root:
-			for sub in ("photos", "resumes", "certificates"):
+			for sub in ("photos", "resumes", "certificates", "company_logos", "company_docs"):
 				os.makedirs(os.path.join(upload_root, sub), exist_ok=True)
 
 		if getattr(app.config, 'AUTO_CREATE_DB', False):
@@ -47,9 +47,13 @@ def create_app():
 	# Register blueprints
 	from .auth import auth_bp
 	from .main import main_bp
+	from .company import company_bp
+	from .admin import admin_bp
 
 	app.register_blueprint(auth_bp)
 	app.register_blueprint(main_bp)
+	app.register_blueprint(company_bp)
+	app.register_blueprint(admin_bp)
 
 	# CLI command to create DB
 	@app.cli.command("init-db")

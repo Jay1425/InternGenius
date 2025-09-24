@@ -1,0 +1,195 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Internship Details - {{ internship.title }} - InternGenius{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-0">
+    <!-- Header -->
+    <div class="mb-8 flex items-center justify-between">
+        <div class="flex items-center">
+            <a href="{{ url_for('admin.internships') }}" class="mr-4 inline-flex items-center text-sm text-gray-500 hover:text-gray-700">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Internships
+            </a>
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">{{ internship.title }}</h1>
+                <p class="text-gray-600 mt-1">Internship details and metadata</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                {% if internship.status == 'active' %}bg-green-100 text-green-800
+                {% elif internship.status == 'closed' %}bg-red-100 text-red-800
+                {% elif internship.status == 'draft' %}bg-gray-100 text-gray-800
+                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                {{ internship.status.title() }}
+            </span>
+            {% if internship.featured %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                <i class="fas fa-star mr-1"></i>Featured
+            </span>
+            {% endif %}
+            <a href="{{ url_for('admin.moderate_internship', id=internship.id) }}"
+               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                <i class="fas fa-edit mr-2"></i>Moderate
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Info -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Description -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Description</h2>
+                </div>
+                <div class="px-6 py-4">
+                    <div class="prose max-w-none text-sm text-gray-800 whitespace-pre-wrap">{{ internship.description }}</div>
+                </div>
+            </div>
+
+            <!-- Requirements -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Requirements</h2>
+                </div>
+                <div class="px-6 py-4 space-y-6 text-sm text-gray-800">
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-700 mb-1">Eligibility</h3>
+                        <p class="whitespace-pre-wrap">{{ internship.eligibility }}</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-700 mb-1">Skills Required</h3>
+                        {% if internship.skills_list %}
+                        <div class="flex flex-wrap gap-2">
+                            {% for skill in internship.skills_list %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-gray-500">No skills listed</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-700 mb-1">Additional Qualifications</h3>
+                        {% if internship.qualifications %}
+                        <p class="whitespace-pre-wrap">{{ internship.qualifications }}</p>
+                        {% else %}
+                        <p class="text-gray-500">None specified</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Instructions -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Application Instructions</h2>
+                </div>
+                <div class="px-6 py-4 text-sm text-gray-800">
+                    {% if internship.application_instructions %}
+                        <p class="whitespace-pre-wrap">{{ internship.application_instructions }}</p>
+                    {% else %}
+                        <p class="text-gray-500">No special instructions provided.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-8">
+            <!-- Metadata -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Internship Metadata</h2>
+                </div>
+                <div class="px-6 py-4 text-sm">
+                    <dl class="space-y-4">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Company</dt>
+                            <dd class="text-gray-900">
+                                <a href="{{ url_for('admin.company_detail', id=internship.company.company_profile.id) }}" class="text-blue-600 hover:text-blue-500">
+                                    {{ internship.company.company_profile.company_name if internship.company.company_profile else internship.company.name }}
+                                </a>
+                            </dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Location</dt>
+                            <dd class="text-gray-900">{{ internship.location }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Work Type</dt>
+                            <dd class="text-gray-900">{{ internship.work_type.title() }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Stipend</dt>
+                            <dd class="text-gray-900">{{ internship.stipend or 'Unspecified' }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Duration</dt>
+                            <dd class="text-gray-900">{{ internship.duration }}</dd>
+                        </div>
+                        {% if internship.start_date %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Start Date</dt>
+                            <dd class="text-gray-900">{{ internship.start_date.strftime('%b %d, %Y') }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if internship.end_date %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">End Date</dt>
+                            <dd class="text-gray-900">{{ internship.end_date.strftime('%b %d, %Y') }}</dd>
+                        </div>
+                        {% endif %}
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Deadline</dt>
+                            <dd class="text-gray-900">
+                                {% if internship.application_deadline %}
+                                    {{ internship.application_deadline.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Positions</dt>
+                            <dd class="text-gray-900">{{ internship.positions_available }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Created</dt>
+                            <dd class="text-gray-900">{{ internship.created_at.strftime('%b %d, %Y %I:%M %p') }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Updated</dt>
+                            <dd class="text-gray-900">{{ internship.updated_at.strftime('%b %d, %Y %I:%M %p') if internship.updated_at else '—' }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Applications</dt>
+                            <dd class="text-gray-900">{{ applications_count }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500">Active?</dt>
+                            <dd class="text-gray-900">{{ 'Yes' if internship.is_active else 'No' }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Quick Stats / Actions -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900">Quick Actions</h2>
+                </div>
+                <div class="px-6 py-4 space-y-3 text-sm">
+                    <a href="{{ url_for('admin.moderate_internship', id=internship.id) }}" class="block w-full text-center px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700">
+                        Moderate Internship
+                    </a>
+                    <a href="{{ url_for('admin.internships') }}" class="block w-full text-center px-4 py-2 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200">
+                        Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

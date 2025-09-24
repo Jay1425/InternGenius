@@ -1,0 +1,93 @@
+{% extends "company/base.html" %}
+
+{% block title %}Verification Pending - InternGenius{% endblock %}
+
+{% block content %}
+<div class="min-h-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div class="text-center">
+            <div class="mx-auto h-24 w-24 flex items-center justify-center rounded-full bg-yellow-100">
+                <i class="fas fa-clock text-yellow-600 text-3xl"></i>
+            </div>
+            <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+                Verification Pending
+            </h2>
+            <p class="mt-4 text-gray-600">
+                Thank you for registering with InternGenius! Your company account is currently under review.
+            </p>
+        </div>
+        
+        <div class="bg-white shadow rounded-lg p-6">
+            {% if current_user.company_profile %}
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-3">Your Registration Details</h3>
+                <dl class="space-y-2">
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Company Name</dt>
+                        <dd class="text-sm text-gray-900">{{ current_user.company_profile.company_name }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Contact Person</dt>
+                        <dd class="text-sm text-gray-900">{{ current_user.company_profile.contact_person }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Email</dt>
+                        <dd class="text-sm text-gray-900">{{ current_user.email }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Submitted</dt>
+                        <dd class="text-sm text-gray-900">{{ current_user.company_profile.created_at.strftime('%B %d, %Y at %I:%M %p') }}</dd>
+                    </div>
+                </dl>
+            </div>
+            {% endif %}
+            
+            <div class="border-t pt-4">
+                <h4 class="text-base font-medium text-gray-900 mb-3">What happens next?</h4>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                        We'll review your company registration and documents
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-envelope text-blue-500 mr-2 mt-0.5"></i>
+                        You'll receive an email notification once verified
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-rocket text-purple-500 mr-2 mt-0.5"></i>
+                        Start posting internships and finding talent
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="bg-blue-50 rounded-lg p-4 mt-6">
+                <div class="flex">
+                    <i class="fas fa-info-circle text-blue-400 mr-2"></i>
+                    <div class="text-sm">
+                        <p class="text-blue-800">
+                            <strong>Verification typically takes 1-2 business days.</strong>
+                        </p>
+                        <p class="text-blue-700 mt-1">
+                            For urgent requests, please contact our support team at 
+                            <a href="mailto:support@interngenius.com" class="underline">support@interngenius.com</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <a href="{{ url_for('company.logout') }}" class="text-blue-600 hover:text-blue-500 text-sm font-medium">
+                <i class="fas fa-sign-out-alt mr-1"></i>Sign out
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh page every 5 minutes to check verification status
+setTimeout(function() {
+    window.location.reload();
+}, 300000); // 5 minutes
+</script>
+{% endblock %}

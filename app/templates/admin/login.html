@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Admin Login - InternGenius{% endblock %}
+
+{% block content %}
+<div class="min-h-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-gray-100">
+                <i class="fas fa-shield-alt text-gray-600 text-2xl"></i>
+            </div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Admin Portal
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                System administrator access
+            </p>
+        </div>
+        
+        <form class="mt-8 space-y-6" method="POST" action="{{ url_for('admin.login') }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div>
+                    <label for="{{ form.email.id }}" class="sr-only">Email address</label>
+                    {{ form.email(class="relative block w-full rounded-t-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:z-10 focus:ring-2 focus:ring-inset focus:ring-gray-600 sm:text-sm sm:leading-6", placeholder="Admin email address") }}
+                </div>
+                <div>
+                    <label for="{{ form.password.id }}" class="sr-only">Password</label>
+                    {{ form.password(class="relative block w-full rounded-b-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:z-10 focus:ring-2 focus:ring-inset focus:ring-gray-600 sm:text-sm sm:leading-6", placeholder="Password") }}
+                </div>
+            </div>
+
+            <!-- Form errors -->
+            {% for field, errors in form.errors.items() %}
+                {% for error in errors %}
+                    <div class="text-red-600 text-sm mt-1">
+                        <i class="fas fa-exclamation-circle mr-1"></i>{{ error }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            <div>
+                <button type="submit" class="group relative flex w-full justify-center rounded-md bg-gray-600 py-2 px-3 text-sm font-semibold text-white hover:bg-gray-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <i class="fas fa-sign-in-alt h-5 w-5 text-gray-500 group-hover:text-gray-400"></i>
+                    </span>
+                    Sign in
+                </button>
+            </div>
+        </form>
+        
+        <div class="text-center">
+            <p class="text-sm text-gray-500">
+                <a href="{{ url_for('main.landing') }}" class="font-medium text-gray-600 hover:text-gray-500">
+                    ← Back to main site
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

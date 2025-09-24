@@ -150,3 +150,31 @@ def remove_certificate(profile, filename: str):
     certs = [c for c in profile.certificates if c != filename]
     profile.certificates = certs
 
+
+def save_upload_file(file_storage, category: str, filename_prefix: str) -> str:
+    """Save an uploaded file for company/admin use.
+    
+    Args:
+        file_storage: The uploaded file object
+        category: Type of file (company_logos, company_docs, etc.)
+        filename_prefix: Prefix for the filename (e.g., "company_1_logo")
+        
+    Returns:
+        str: The filename of the saved file
+    """
+    # Create appropriate uploads directory based on category
+    base = Path(current_app.config.get("UPLOAD_FOLDER", "static/uploads"))
+    target_dir = base / category
+    target_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Generate unique filename with prefix
+    original_filename = secure_filename(file_storage.filename)
+    timestamp = int(time.time())
+    filename = f"{filename_prefix}_{timestamp}_{original_filename}"[:180]
+    dest = target_dir / filename
+    
+    # Save the file
+    file_storage.save(dest)
+    
+    return filename
+

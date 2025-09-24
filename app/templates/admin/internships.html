@@ -1,0 +1,153 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Manage Internships - InternGenius{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-0">
+    <!-- Header -->
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Manage Internships</h1>
+            <p class="text-gray-600 mt-1">Review and moderate internship listings</p>
+        </div>
+        <div class="flex items-center space-x-4 text-sm text-gray-500">
+            <span>Total: {{ pagination.total if pagination else internships|length }} internships</span>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="mb-6">
+        <nav class="flex space-x-8" aria-label="Tabs">
+            {% set status = request.args.get('status', 'all') %}
+            <a href="{{ url_for('admin.internships') }}"
+               class="{% if status == 'all' %}border-blue-500 text-blue-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                All
+            </a>
+            <a href="{{ url_for('admin.internships', status='active') }}"
+               class="{% if status == 'active' %}border-green-500 text-green-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                Active
+            </a>
+            <a href="{{ url_for('admin.internships', status='closed') }}"
+               class="{% if status == 'closed' %}border-red-500 text-red-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                Closed
+            </a>
+            <a href="{{ url_for('admin.internships', status='draft') }}"
+               class="{% if status == 'draft' %}border-yellow-500 text-yellow-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                Draft
+            </a>
+        </nav>
+    </div>
+
+    <!-- Internships List -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        {% if internships %}
+            <ul class="divide-y divide-gray-200">
+                {% for internship in internships %}
+                <li>
+                    <div class="px-4 py-4 sm:px-6 hover:bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center space-x-3">
+                                    <h3 class="text-lg font-medium text-gray-900 truncate">
+                                        <a href="{{ url_for('admin.internship_detail', id=internship.id) }}" class="hover:text-blue-600">
+                                            {{ internship.title }}
+                                        </a>
+                                    </h3>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {% if internship.status == 'active' %}bg-green-100 text-green-800
+                                        {% elif internship.status == 'closed' %}bg-red-100 text-red-800
+                                        {% elif internship.status == 'draft' %}bg-gray-100 text-gray-800
+                                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                        {{ internship.status.title() }}
+                                    </span>
+                                    {% if internship.featured %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                        <i class="fas fa-star mr-1"></i>Featured
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-1 flex items-center text-sm text-gray-500">
+                                    <p class="truncate">{{ internship.company.name }}</p>
+                                    <p class="ml-4 flex-shrink-0">{{ internship.location }}</p>
+                                    <p class="ml-4 flex-shrink-0">
+                                        Posted {{ internship.created_at.strftime('%b %d, %Y') }}
+                                    </p>
+                                </div>
+                                <div class="mt-1 text-sm text-gray-500">
+                                    <span>{{ internship.stipend or 'Unspecified stipend' }}</span>
+                                    <span class="mx-2">•</span>
+                                    <span>{{ internship.duration }}</span>
+                                    {% if internship.application_deadline %}
+                                        <span class="mx-2">•</span>
+                                        <span>Deadline {{ internship.application_deadline.strftime('%b %d, %Y') }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <a href="{{ url_for('admin.internship_detail', id=internship.id) }}"
+                                   class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                    <i class="fas fa-eye mr-1"></i>
+                                    View
+                                </a>
+                                <a href="{{ url_for('admin.moderate_internship', id=internship.id) }}"
+                                   class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                    <i class="fas fa-edit mr-1"></i>
+                                    Moderate
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Inline Stats -->
+                        <div class="mt-3 flex items-center text-sm text-gray-500 space-x-6">
+                            <span class="flex items-center">
+                                <i class="fas fa-file-alt mr-1"></i>
+                                {{ internship.applications|length }} applications
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-clock mr-1"></i>
+                                {% if internship.is_active %}
+                                    {{ internship.days_remaining }} days remaining
+                                {% else %}
+                                    Closed
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-briefcase text-gray-300 text-4xl mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No internships found</h3>
+                <p class="text-gray-500">
+                    {% if request.args.get('status') and request.args.get('status') != 'all' %}
+                        No internships with "{{ request.args.get('status') }}" status.
+                    {% else %}
+                        No internships have been posted yet.
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination and pagination.pages > 1 %}
+    <div class="mt-6 flex items-center justify-between">
+        <div class="text-sm text-gray-500">
+            Page {{ pagination.page }} of {{ pagination.pages }}
+        </div>
+        <div class="flex space-x-2">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('admin.internships', page=pagination.prev_num, status=request.args.get('status', 'all')) }}"
+               class="px-3 py-1 border rounded text-sm text-gray-700 bg-white hover:bg-gray-50">Previous</a>
+            {% endif %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('admin.internships', page=pagination.next_num, status=request.args.get('status', 'all')) }}"
+               class="px-3 py-1 border rounded text-sm text-gray-700 bg-white hover:bg-gray-50">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
