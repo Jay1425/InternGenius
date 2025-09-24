@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{% block title %}InternGenius{% endblock %}</title>
+		<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+	<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+	<meta name="color-scheme" content="light dark" />
+	{% block head_extra %}{% endblock %}
+</head>
+<body class="min-h-full bg-gray-50 text-gray-800 flex flex-col">
+	<div class="tricolor-top-bar" aria-hidden="true"></div>
+	<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-indigo-600 text-white px-4 py-2 rounded">Skip to main content</a>
+		<nav class="gov-header border-b border-blue-900/40" role="navigation" aria-label="Primary">
+			<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+				<div class="flex h-16 items-center justify-between">
+					<div class="flex items-center gap-3">
+						<div class="hidden sm:flex items-center justify-center chakra-badge" aria-hidden="true">
+							<img src="{{ url_for('static', filename='img/chakra-abstract.svg') }}" alt="" class="w-10 h-10" loading="lazy" width="40" height="40">
+						</div>
+						<a href="{{ url_for('main.landing') }}" class="brand text-xl font-bold tracking-tight">Intern<span class="text-amber-400">Genius</span></a>
+					</div>
+				<div class="space-x-4">
+					{% if current_user.is_authenticated %}
+							<a href="{{ url_for('main.dashboard') }}" class="text-sm font-medium text-white hover:text-amber-300">Dashboard</a>
+							<a href="{{ url_for('auth.logout') }}" class="text-sm font-medium text-amber-400 hover:text-amber-300">Logout</a>
+					{% else %}
+							<a href="{{ url_for('auth.login') }}" class="text-sm font-medium text-white hover:text-amber-300">Login</a>
+							<a href="{{ url_for('auth.signup') }}" class="inline-block rounded bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600">Sign Up</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</nav>
+		<main id="main-content" class="flex-1" role="main"> 
+			<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+			{% include 'partials/flash_messages.html' %}
+			{% block content %}{% endblock %}
+		</div>
+	</main>
+		<footer class="mt-auto gov-footer py-6 text-center text-xs tracking-wide">
+			<p class="mb-1">&copy; {{ 2025 }} InternGenius Prototype Portal.</p>
+			<p class="text-[10px] opacity-80">An academic innovation prototype – not an official government service yet.</p>
+	</footer>
+	{% block body_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% from 'macros/inside_layout.html' import sidebar_layout %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Achievement - InternGenius</title>
+    {% set csrf_val = csrf_token() %}
+    <meta name="csrf-token" content="{{ csrf_val }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0D3B66',
+                        'accent': '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='custom.css') }}">
+</head>
+<body>
+    {% include 'partials/flash_messages.html' %}
+    
+    {% call sidebar_layout('Edit Achievement', user, 'profile') %}
+        <div class="max-w-3xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white rounded-xl shadow-md border p-6 mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <a href="{{ url_for('main.profile') }}" class="text-primary hover:text-blue-700 mr-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </a>
+                        <h1 class="text-2xl font-bold text-primary">Edit Achievement</h1>
+                    </div>
+                </div>
+                <p class="text-gray-600 mt-2">Update your award, certification, publication, or other achievement details.</p>
+            </div>
+
+            <!-- Form -->
+            <div class="bg-white rounded-xl shadow-md border p-6">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="space-y-6">
+                        <!-- Title -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.title.label.text }}</label>
+                            {{ form.title(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.title.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Issuer -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.issuer.label.text }} (Optional)</label>
+                            {{ form.issuer(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                        </div>
+                        
+                        <!-- Date -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.date_received.label.text }} (Optional)</label>
+                            {{ form.date_received(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                        </div>
+                        
+                        <!-- Description -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.description.label.text }} (Optional)</label>
+                            {{ form.description(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent", rows="4") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="flex justify-end space-x-3 mt-8">
+                        <a href="{{ url_for('main.profile') }}" class="px-6 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-2 bg-accent hover:bg-amber-600 text-white rounded-lg font-medium transition-colors">
+                            Update Achievement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endcall %}
+</body>
+</html>

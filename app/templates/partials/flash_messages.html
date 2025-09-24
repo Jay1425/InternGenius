@@ -1,0 +1,14 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+	{% if messages %}
+		<div class="space-y-2 mb-4 anim-slide-down">
+			{% for category, message in messages %}
+				{% set color = 'blue' %}
+				{% if category == 'success' %}{% set color='green' %}{% elif category=='error' %}{% set color='red' %}{% elif category=='warning' %}{% set color='yellow' %}{% elif category=='info' %}{% set color='indigo' %}{% endif %}
+				<div class="rounded-md border border-{{ color }}-200 bg-{{ color }}-50 px-4 py-3 text-sm text-{{ color }}-800 flex justify-between reveal in-view" data-flash="true">
+					<span>{{ message }}</span>
+					<button type="button" onclick="this.parentElement.remove()" class="font-semibold">&times;</button>
+				</div>
+			{% endfor %}
+		</div>
+	{% endif %}
+{% endwith %}

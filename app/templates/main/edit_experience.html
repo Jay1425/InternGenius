@@ -1,0 +1,151 @@
+{% from 'macros/inside_layout.html' import sidebar_layout %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Experience - InternGenius</title>
+    {% set csrf_val = csrf_token() %}
+    <meta name="csrf-token" content="{{ csrf_val }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0D3B66',
+                        'accent': '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='custom.css') }}">
+</head>
+<body>
+    {% include 'partials/flash_messages.html' %}
+    
+    {% call sidebar_layout('Edit Experience', user, 'profile') %}
+        <div class="max-w-3xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white rounded-xl shadow-md border p-6 mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <a href="{{ url_for('main.profile') }}" class="text-primary hover:text-blue-700 mr-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </a>
+                        <h1 class="text-2xl font-bold text-primary">Edit Experience</h1>
+                    </div>
+                </div>
+                <p class="text-gray-600 mt-2">Update your work experience, internship, project, or volunteer work details.</p>
+            </div>
+
+            <!-- Form -->
+            <div class="bg-white rounded-xl shadow-md border p-6">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Title -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.title.label.text }}</label>
+                            {{ form.title(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.title.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Company -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.company.label.text }}</label>
+                            {{ form.company(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.company.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Location -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.location.label.text }} (Optional)</label>
+                            {{ form.location(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent", placeholder="e.g., Mumbai, India") }}
+                        </div>
+                        
+                        <!-- Type -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.experience_type.label.text }}</label>
+                            {{ form.experience_type(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                        </div>
+                        
+                        <!-- Start Date -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.start_date.label.text }}</label>
+                            {{ form.start_date(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.start_date.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- End Date -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.end_date.label.text }}</label>
+                            {{ form.end_date(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent", id="endDate") }}
+                            {% for error in form.end_date.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Currently Working -->
+                        <div class="md:col-span-2">
+                            <div class="flex items-center">
+                                {{ form.is_current(class="h-4 w-4 text-accent focus:ring-accent border-gray-300 rounded", id="isCurrent") }}
+                                <label for="isCurrent" class="ml-2 block text-sm text-gray-700">{{ form.is_current.label.text }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.description.label.text }} (Optional)</label>
+                        {{ form.description(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent", rows="4", placeholder="Describe your role, responsibilities, and achievements...") }}
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="flex justify-end space-x-3 mt-8">
+                        <a href="{{ url_for('main.profile') }}" class="px-6 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-2 bg-accent hover:bg-amber-600 text-white rounded-lg font-medium transition-colors">
+                            Update Experience
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <script>
+            // Handle currently working checkbox
+            const isCurrentCheckbox = document.getElementById('isCurrent');
+            const endDateField = document.getElementById('endDate');
+            
+            function toggleEndDate() {
+                if (isCurrentCheckbox.checked) {
+                    endDateField.disabled = true;
+                    endDateField.value = '';
+                    endDateField.classList.add('bg-gray-100');
+                } else {
+                    endDateField.disabled = false;
+                    endDateField.classList.remove('bg-gray-100');
+                }
+            }
+            
+            // Initialize on page load
+            toggleEndDate();
+            
+            isCurrentCheckbox.addEventListener('change', toggleEndDate);
+        </script>
+    {% endcall %}
+</body>
+</html>

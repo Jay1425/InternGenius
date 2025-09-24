@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% block title %}InternGenius – National AI Internship Recommendation Portal{% endblock %}
+{% block head_extra %}
+<meta name="description" content="InternGenius - AI powered internship discovery and recommendation portal for students, innovators and future professionals.">
+{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden border rounded-xl reveal" data-reveal>
+	<div class="absolute inset-0 bg-[#0D3B66]" aria-hidden="true"></div>
+	<div class="absolute inset-0 opacity-70 mix-blend-overlay" aria-hidden="true">
+		<img src="{{ url_for('static', filename='img/tricolor-wave.svg') }}" alt="Decorative tricolor wave background" class="w-full h-full object-cover">
+	</div>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative">
+		<div class="flex flex-wrap items-center justify-between gap-6 mb-10">
+			<div class="flex items-center gap-4 flex-wrap">
+				<img src="{{ url_for('static', filename='img/logo-goi-emblem.svg') }}" alt="Government of India Emblem (placeholder)" class="h-12 w-auto" loading="lazy">
+				<img src="{{ url_for('static', filename='img/logo-mca.svg') }}" alt="Ministry of Corporate Affairs (placeholder)" class="h-12 w-auto" loading="lazy">
+				<img src="{{ url_for('static', filename='img/logo-amrit.svg') }}" alt="Amrit Mahotsav (placeholder)" class="h-12 w-auto" loading="lazy">
+			</div>
+			<span class="text-xs tracking-wide text-indigo-100 bg-indigo-900/50 px-3 py-1 rounded-full border border-indigo-500">Prototype – Smart India Hackathon 2025</span>
+		</div>
+		<div class="grid lg:grid-cols-2 gap-14 items-center">
+			<div class="text-white">
+				<h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight anim-slide-up">InternGenius: <span class="text-amber-400">AI-Powered Internship Recommendation System</span></h1>
+				<p class="mt-6 text-base sm:text-lg text-indigo-100 leading-relaxed max-w-xl anim-fade-in">Find the right internship tailored to your skills and goals. One trusted platform aligning student potential with real opportunities using transparent, data-driven intelligence.</p>
+				<div class="mt-8 flex flex-col sm:flex-row gap-4 anim-slide-up">
+					<a href="{{ url_for('auth.signup') }}" class="inline-flex items-center justify-center rounded-md bg-amber-500 px-8 py-3 text-base font-semibold text-white shadow hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400">Get Started</a>
+					<a href="{{ url_for('auth.login') }}" class="inline-flex items-center justify-center rounded-md border border-white/30 bg-white/10 backdrop-blur px-8 py-3 text-base font-semibold text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50">Login</a>
+				</div>
+				<p class="mt-5 text-xs text-indigo-200">Powered by a proposed Government Academic Innovation initiative. Logos shown are placeholders.</p>
+			</div>
+			<div class="relative anim-float">
+				<div class="absolute -top-6 -left-6 hidden md:flex items-center justify-center chakra-badge scale-75" aria-hidden="true">
+					<img src="{{ url_for('static', filename='img/chakra-abstract.svg') }}" alt="Decorative chakra" class="w-9 h-9" loading="lazy" width="36" height="36">
+				</div>
+				<picture>
+					<source srcset="{{ url_for('static', filename='img/hero-illustration.svg') }}" type="image/svg+xml">
+					<img src="{{ url_for('static', filename='img/hero-illustration.svg') }}" alt="AI matching engine mock interface" class="w-full h-auto rounded-xl shadow-xl border border-white/20 bg-white/5 backdrop-blur" loading="lazy" width="560" height="360">
+				</picture>
+				<div class="absolute -bottom-4 -left-4 w-40 h-40 rounded-2xl bg-indigo-300/30 blur-2xl opacity-50"></div>
+				<div class="absolute -top-4 -right-6 w-48 h-48 rounded-full bg-amber-300/20 blur-2xl opacity-60"></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Features Section -->
+<section class="mt-24 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<div class="text-center mb-12">
+			<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-800 anim-fade-in">Key Platform Advantages</h2>
+			<p class="mt-3 text-gray-600 max-w-2xl mx-auto">A focused experience built to reduce search noise and elevate opportunity relevance for students across domains.</p>
+		</div>
+		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal-child>
+			{% set features = [
+				('🧠','Smart Matching','AI ranks internships by skill alignment & growth potential.'),
+				('📦','One Platform','Central hub aggregating trusted internship sources.'),
+				('🎯','Personalized','Learns from profile updates & engagement signals.'),
+				('⚡','Scalable & Modern','Fast, responsive architecture ready for expansion.')
+			] %}
+			{% for icon,title,desc in features %}
+			<div class="reveal rounded-xl border bg-white p-6 shadow-md hover:shadow-lg transition anim-slide-up" data-reveal-child>
+				<div class="text-3xl mb-3" aria-hidden="true">{{ icon }}</div>
+				<h3 class="font-semibold mb-2 text-gray-800">{{ title }}</h3>
+				<p class="text-sm text-gray-600 leading-relaxed">{{ desc }}</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+
+<!-- How It Works Section -->
+<section class="mt-32 bg-indigo-50/70 border-y py-20 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<div class="text-center mb-12">
+			<h2 class="text-2xl sm:text-3xl font-bold text-gray-800">How It Works</h2>
+			<p class="mt-3 text-gray-600 max-w-2xl mx-auto">Simple, transparent steps to surface meaningful internship matches.</p>
+		</div>
+		<div class="grid gap-8 md:grid-cols-4" data-reveal-child>
+			{% set steps = [
+				('Create Profile','Add your skills, interests & aspirations.'),
+				('Upload Resume','(Planned) Provide richer context for ranking.'),
+				('Get AI Recommendations','Platform prioritizes best-fit roles.'),
+				('Apply Instantly','Engage confidently with curated listings.')
+			] %}
+			{% for title,desc in steps %}
+			<div class="reveal relative bg-white rounded-xl border p-6 shadow-sm hover:shadow-md transition anim-slide-up" data-reveal-child>
+				<div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm mb-4">{{ loop.index }}</div>
+				<h3 class="font-semibold text-gray-800 mb-1">{{ title }}</h3>
+				<p class="text-sm text-gray-600 leading-relaxed">{{ desc }}</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="mt-28 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<div class="text-center mb-12">
+			<h2 class="text-2xl sm:text-3xl font-bold text-gray-800">Voices & Early Feedback</h2>
+			<p class="mt-3 text-gray-600 max-w-2xl mx-auto">Indicative testimonials for demonstration – real partners & student feedback will be integrated post validation.</p>
+		</div>
+		<div class="grid gap-8 md:grid-cols-3" data-reveal-child>
+			{% set testimonials = [
+				('Student Participant','“The interface makes it clear why an opportunity appears – that transparency builds trust.”'),
+				('Faculty Mentor','“Helps guide students toward internships aligned with actual competency progression.”'),
+				('Industry Observer','“Potential to standardize discovery & reduce friction in evaluating early talent.”')
+			] %}
+			{% for by,quote in testimonials %}
+			<div class="reveal rounded-xl border bg-white p-6 shadow-md hover:shadow-lg transition anim-slide-up" data-reveal-child>
+				<p class="text-sm text-gray-700 italic leading-relaxed">{{ quote }}</p>
+				<div class="mt-4 text-xs font-medium tracking-wide text-amber-600">— {{ by }}</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+
+<!-- Partner / Logo Band -->
+<section class="mt-24 mb-10 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
+			<h2 class="text-sm font-semibold tracking-wide text-gray-500 uppercase">Ecosystem (Illustrative)</h2>
+			<p class="text-xs text-gray-400">Logos below are placeholders only – not official endorsements.</p>
+		</div>
+		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 items-center" data-reveal-child>
+			<div class="reveal bg-white/70 backdrop-blur rounded-md border p-3 flex items-center justify-center hover:shadow transition">
+				<img src="{{ url_for('static', filename='img/logo-mca.svg') }}" alt="MCA placeholder" class="h-10 w-auto" loading="lazy">
+			</div>
+			<div class="reveal bg-white/70 backdrop-blur rounded-md border p-3 flex items-center justify-center hover:shadow transition">
+				<img src="{{ url_for('static', filename='img/logo-amrit.svg') }}" alt="Amrit Mahotsav placeholder" class="h-10 w-auto" loading="lazy">
+			</div>
+			<div class="reveal bg-white/70 backdrop-blur rounded-md border p-3 flex items-center justify-center hover:shadow transition">
+				<img src="{{ url_for('static', filename='img/logo-goi-emblem.svg') }}" alt="Government emblem placeholder" class="h-10 w-auto" loading="lazy">
+			</div>
+			<div class="reveal bg-white/70 backdrop-blur rounded-md border p-3 flex items-center justify-center hover:shadow transition">
+				<img src="{{ url_for('static', filename='img/logo-partner1.svg') }}" alt="Partner placeholder 1" class="h-10 w-auto" loading="lazy">
+			</div>
+			<div class="reveal bg-white/70 backdrop-blur rounded-md border p-3 flex items-center justify-center hover:shadow transition">
+				<img src="{{ url_for('static', filename='img/logo-partner2.svg') }}" alt="Partner placeholder 2" class="h-10 w-auto" loading="lazy">
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Key Statistics (Retained) -->
+<section class="mt-32 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="stats">
+			{% set stats = [
+				("Potential Domains", 48),
+				("Skill Tags", 320),
+				("Intern Profiles", 1200),
+				("Opportunities Indexed", 5400),
+			] %}
+			{% for label, value in stats %}
+			<div class="rounded-lg border bg-white p-5 text-center shadow-sm">
+				<p class="text-3xl font-bold text-indigo-700 count-up" data-target="{{ value }}">0</p>
+				<p class="mt-1 text-xs font-medium tracking-wide text-gray-500 uppercase">{{ label }}</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+
+<!-- About / Mission (Retained) -->
+<section class="mt-28 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-3 gap-10">
+		<div class="lg:col-span-2 space-y-5">
+			<h2 class="text-2xl font-bold tracking-tight text-gray-800">Mission & Vision</h2>
+			<p class="text-gray-600 leading-relaxed">We aim to democratize access to structured, skill-relevant internship experiences by building a transparent, recommendation-driven platform. InternGenius aligns candidate proficiency, declared interests, and evolving industry needs using intelligent ranking signals.</p>
+			<div class="grid sm:grid-cols-2 gap-6">
+				<div class="rounded-lg border bg-white p-5 shadow-sm">
+					<h3 class="font-semibold mb-2 text-indigo-700">Transparency</h3>
+					<p class="text-sm text-gray-600">Clear rationale for recommended opportunities—no black-box blindly.</p>
+				</div>
+				<div class="rounded-lg border bg-white p-5 shadow-sm">
+					<h3 class="font-semibold mb-2 text-indigo-700">Merit Alignment</h3>
+					<p class="text-sm text-gray-600">Holistic mapping of user skills & learning intent to relevant openings.</p>
+				</div>
+				<div class="rounded-lg border bg-white p-5 shadow-sm">
+					<h3 class="font-semibold mb-2 text-indigo-700">Scalability</h3>
+					<p class="text-sm text-gray-600">Designed for future integration with academic institutions & ecosystem APIs.</p>
+				</div>
+				<div class="rounded-lg border bg-white p-5 shadow-sm">
+					<h3 class="font-semibold mb-2 text-indigo-700">Inclusivity</h3>
+					<p class="text-sm text-gray-600">Supports diverse backgrounds and non-linear skill journeys.</p>
+				</div>
+			</div>
+		</div>
+		<aside class="space-y-4">
+			<div class="rounded-lg border bg-indigo-50 p-5">
+				<h3 class="font-semibold text-indigo-800 mb-2">Portal Highlights</h3>
+				<ul class="text-sm text-indigo-900 list-disc ml-5 space-y-1">
+					<li>AI scoring + skill gap indicators</li>
+					<li>User-controlled recommendation frequency</li>
+					<li>Profile enrichment & competency tagging</li>
+					<li>Future API integration (Gov/Private)</li>
+				</ul>
+			</div>
+			<div class="rounded-lg border bg-white p-5 shadow-sm">
+				<h3 class="font-semibold mb-2 text-gray-800">Upcoming</h3>
+				<p class="text-sm text-gray-600">Priority roadmap includes embedding-based similarity search, verified partner feeds, and adaptive learning suggestions.</p>
+			</div>
+		</aside>
+	</div>
+</section>
+
+<!-- Process Flow (Legacy Section - kept for depth) -->
+<section class="mt-28 bg-white border rounded-xl reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+		<h2 class="text-2xl font-bold text-gray-800 mb-8">How It Works</h2>
+		<div class="grid md:grid-cols-4 gap-6">
+			{% set steps = [
+				("Create Profile", "Define skills, interests, and career focus."),
+				("Receive Matches", "AI engine ranks internships for you."),
+				("Track & Refine", "Adjust preferences and improve relevance."),
+				("Apply & Grow", "Engage with curated opportunities."),
+			] %}
+			{% for title, desc in steps %}
+			<div class="relative rounded-lg border bg-indigo-50 p-5 shadow-sm">
+				<div class="absolute -top-3 -left-3 w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold">{{ loop.index }}</div>
+				<h3 class="font-semibold text-indigo-800 mt-4">{{ title }}</h3>
+				<p class="text-sm text-indigo-900 mt-1">{{ desc }}</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+
+<!-- Benefits Section (Legacy) -->
+<section class="mt-28 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+		<h2 class="text-2xl font-bold text-gray-800 mb-8">Why InternGenius</h2>
+		<div class="grid md:grid-cols-3 gap-6">
+			{% for item in [
+				("Evidence-Based Matching", "Combines declared attributes with inferred competency signals."),
+				("Reduced Noise", "Filters low-signal postings and surfaces relevance."),
+				("Adaptive Profiles", "Learns from your updates and engagement patterns."),
+				("Neutral & Fair", "Prioritizes skill alignment over pedigree."),
+				("Structured Expansion", "Scalable architecture for government & private feeds."),
+				("User Trust First", "Clarity on why something was recommended."),
+			] %}
+			<div class="rounded-lg border bg-white p-5 shadow-sm">
+				<h3 class="font-semibold mb-2 text-indigo-700">{{ item[0] }}</h3>
+				<p class="text-sm text-gray-600">{{ item[1] }}</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+
+<!-- Call To Action -->
+<section class="mt-40 mb-20 reveal" data-reveal>
+	<div class="mx-auto max-w-5xl text-center px-4">
+		<div class="rounded-2xl bg-indigo-600 py-14 px-6 sm:px-12 shadow-lg relative overflow-hidden">
+			<div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_30%,white,transparent)]"></div>
+			<h2 class="text-3xl font-bold text-white tracking-tight">Start Building Your Career Trajectory</h2>
+			<p class="mt-4 text-indigo-100 max-w-2xl mx-auto">Create a profile and let the platform surface internships aligned with your strengths and ambitions.</p>
+			<div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+				<a href="{{ url_for('auth.signup') }}" class="inline-flex items-center justify-center rounded-md bg-white px-8 py-3 text-sm font-semibold text-indigo-700 shadow hover:bg-indigo-50">Sign Up Free</a>
+				<a href="{{ url_for('auth.login') }}" class="inline-flex items-center justify-center rounded-md border border-indigo-200 bg-indigo-700 px-8 py-3 text-sm font-semibold text-white hover:bg-indigo-600">Login</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Disclaimer / Footer Enhancements -->
+<section class="mt-10 reveal" data-reveal>
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-xs text-gray-500 space-y-3">
+		<p><strong>Disclaimer:</strong> This is an evolving prototype. Data values shown (counts/statistics) are illustrative placeholders and will be dynamically sourced in future iterations.</p>
+		<p>Planned compliance: accessibility (WCAG 2.1), structured data outputs, transparent recommendation explanations.</p>
+	</div>
+</section>
+
+{% endblock %}

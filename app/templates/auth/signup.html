@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up – InternGenius{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
+	<div class="order-2 lg:order-1 anim-slide-up">
+		<h1 class="text-3xl font-bold mb-6">Create your account</h1>
+		<form method="POST" novalidate class="space-y-5 bg-white p-6 rounded-lg border shadow-sm">
+			{{ form.hidden_tag() }}
+			<div>
+				<label class="block text-sm font-medium mb-1">Name</label>
+				{{ form.name(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+				{% for error in form.name.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+			</div>
+			<div>
+				<label class="block text-sm font-medium mb-1">Email</label>
+				{{ form.email(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+				{% for error in form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+			</div>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<div>
+					<label class="block text-sm font-medium mb-1">Password</label>
+					{{ form.password(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+					{% for error in form.password.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+				</div>
+				<div>
+					<label class="block text-sm font-medium mb-1">Confirm Password</label>
+					{{ form.confirm_password(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+					{% for error in form.confirm_password.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+				</div>
+			</div>
+			<div>
+				{{ form.submit(class_='w-full rounded-md bg-indigo-600 py-2 px-4 text-white font-semibold hover:bg-indigo-700') }}
+			</div>
+			<p class="text-center text-sm text-gray-600">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-indigo-600 hover:underline">Login</a></p>
+		</form>
+	</div>
+	<div class="order-1 lg:order-2 anim-float">
+		<picture>
+			<source srcset="{{ url_for('static', filename='img/signup-illustration.svg') }}" type="image/svg+xml">
+			<img src="{{ url_for('static', filename='img/signup-illustration.svg') }}" alt="User onboarding illustration" class="w-full h-auto rounded-xl shadow-lg border" loading="lazy" width="440" height="320">
+		</picture>
+		<div class="mt-6 grid sm:grid-cols-2 gap-4">
+			{% for title, desc in [
+				("Personalized Matches", "Recommendations adapt as your profile evolves."),
+				("Skill Gap Signals", "See which skills boost better opportunities."),
+				("Privacy First", "Your data is stored securely and never sold."),
+				("Future Integrations", "Planned academic + partner platform linkage.")
+			] %}
+			<div class="rounded-lg border bg-white p-4 shadow-sm reveal" data-reveal>
+				<h3 class="font-semibold text-indigo-700 text-sm mb-1">{{ title }}</h3>
+				<p class="text-xs text-gray-600 leading-relaxed">{{ desc }}</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</div>
+{% endblock %}

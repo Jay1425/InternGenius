@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile – InternGenius{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl reveal" data-reveal>
+  <h1 class="text-2xl font-bold mb-6 anim-fade-in">Edit Profile</h1>
+  <form method="POST" action="{{ url_for('main.edit_profile') }}" class="space-y-8 anim-slide-up">
+    {{ form.hidden_tag() }}
+  <div class="grid gap-6 md:grid-cols-2">
+      <div class="space-y-4 md:col-span-2">
+        <label class="block text-sm font-medium">Bio</label>
+        {{ form.bio(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 h-32') }}
+        {% for error in form.bio.errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium">Skills</label>
+        {{ form.skills(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+        <p class="text-xs text-gray-500">Example: Python, Data Analysis, Machine Learning</p>
+        {% for error in form.skills.errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium">Interests</label>
+        {{ form.interests(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+        <p class="text-xs text-gray-500">Example: FinTech, AI Ethics, Climate Tech</p>
+        {% for error in form.interests.errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium">Location</label>
+        {{ form.location(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+        {% for error in form.location.errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium">LinkedIn URL</label>
+        {{ form.linkedin_url(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+        {% for error in form.linkedin_url.errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium">GitHub URL</label>
+        {{ form.github_url(class_='w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500') }}
+        {% for error in form.github_url.errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      {{ form.submit(class_='rounded bg-indigo-600 px-6 py-2 text-white text-sm font-semibold hover:bg-indigo-700') }}
+      <a href="{{ url_for('main.profile') }}" class="text-sm text-gray-600 hover:text-gray-800">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

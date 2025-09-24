@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="420" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Decorative India tricolor wave background">
+  <defs>
+    <linearGradient id="saffronGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#FF9933"/>
+      <stop offset="1" stop-color="#ffb366"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#138808"/>
+      <stop offset="1" stop-color="#28a31a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="420" fill="#ffffff"/>
+  <path d="M0 120 C400 60 600 160 1000 110 C1300 70 1500 110 1600 90 L1600 0 L0 0 Z" fill="url(#saffronGrad)" opacity="0.92"/>
+  <path d="M0 290 C320 340 640 250 960 300 C1220 340 1420 320 1600 350 L1600 420 L0 420 Z" fill="url(#greenGrad)" opacity="0.9"/>
+  <path d="M0 200 C260 170 520 230 780 205 C1080 175 1340 225 1600 200 L1600 240 C1340 265 1080 215 780 245 C520 270 260 210 0 240 Z" fill="#0D3B8C" opacity="0.07"/>
+</svg>

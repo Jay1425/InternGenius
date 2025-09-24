@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Profile Setup - Personal Information{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-2xl mx-auto px-4">
+        <!-- Progress Stepper -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center">
+                <div class="flex items-center space-x-4">
+                    <!-- Step 1 - Active -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-semibold">
+                            1
+                        </div>
+                        <div class="ml-2 text-sm">
+                            <div class="font-medium text-blue-600">Personal Info</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Connector -->
+                    <div class="w-12 h-1 bg-gray-300"></div>
+                    
+                    <!-- Step 2 - Inactive -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-semibold">
+                            2
+                        </div>
+                        <div class="ml-2 text-sm">
+                            <div class="font-medium text-gray-500">Academic Info</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Connector -->
+                    <div class="w-12 h-1 bg-gray-300"></div>
+                    
+                    <!-- Step 3 - Inactive -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-semibold">
+                            3
+                        </div>
+                        <div class="ml-2 text-sm">
+                            <div class="font-medium text-gray-500">Documents</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Connector -->
+                    <div class="w-12 h-1 bg-gray-300"></div>
+                    
+                    <!-- Step 4 - Inactive -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-semibold">
+                            4
+                        </div>
+                        <div class="ml-2 text-sm">
+                            <div class="font-medium text-gray-500">Skills & About</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form Card -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Header -->
+            <div class="bg-blue-900 px-6 py-4">
+                <h1 class="text-xl font-semibold text-white">Personal Information</h1>
+                <p class="text-blue-200 text-sm mt-1">Tell us about yourself to get started</p>
+            </div>
+            
+            <!-- Form Content -->
+            <div class="p-6">
+                {% include 'partials/flash_messages.html' %}
+                
+                <form method="POST" class="space-y-6">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Name Fields Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ form.first_name.label.text }} *
+                            </label>
+                            {{ form.first_name(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500") }}
+                            {% for error in form.first_name.errors %}
+                                <p class="text-red-600 text-xs mt-1">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ form.middle_name.label.text }}
+                            </label>
+                            {{ form.middle_name(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500") }}
+                            {% for error in form.middle_name.errors %}
+                                <p class="text-red-600 text-xs mt-1">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ form.last_name.label.text }} *
+                            </label>
+                            {{ form.last_name(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500") }}
+                            {% for error in form.last_name.errors %}
+                                <p class="text-red-600 text-xs mt-1">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Date of Birth and Gender Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ form.date_of_birth.label.text }} *
+                            </label>
+                            {{ form.date_of_birth(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500") }}
+                            {% for error in form.date_of_birth.errors %}
+                                <p class="text-red-600 text-xs mt-1">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ form.gender.label.text }} *
+                            </label>
+                            {{ form.gender(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500") }}
+                            {% for error in form.gender.errors %}
+                                <p class="text-red-600 text-xs mt-1">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Phone and Email Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                {{ form.phone.label.text }} *
+                            </label>
+                            {{ form.phone(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500", placeholder="+1 234 567 8900") }}
+                            {% for error in form.phone.errors %}
+                                <p class="text-red-600 text-xs mt-1">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Email Address
+                            </label>
+                            <input type="email" value="{{ user.email }}" readonly 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed">
+                            <p class="text-xs text-gray-500 mt-1">Email cannot be changed here</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="flex justify-end pt-6 border-t">
+                        {{ form.submit(class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-lg font-medium transition-colors inline-flex items-center") }}
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Help Text -->
+        <div class="mt-6 text-center">
+            <p class="text-gray-600 text-sm">
+                Step 1 of 4 • Fields marked with * are required
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-focus first empty field
+document.addEventListener('DOMContentLoaded', function() {
+    const firstEmptyField = document.querySelector('input[required]:not([value]):not([readonly])');
+    if (firstEmptyField) {
+        firstEmptyField.focus();
+    }
+});
+</script>
+{% endblock %}

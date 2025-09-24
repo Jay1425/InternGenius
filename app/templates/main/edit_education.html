@@ -1,0 +1,145 @@
+{% from 'macros/inside_layout.html' import sidebar_layout %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Education - InternGenius</title>
+    {% set csrf_val = csrf_token() %}
+    <meta name="csrf-token" content="{{ csrf_val }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#0D3B66',
+                        'accent': '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='custom.css') }}">
+</head>
+<body>
+    {% include 'partials/flash_messages.html' %}
+    
+    {% call sidebar_layout('Edit Education', user, 'profile') %}
+        <div class="max-w-3xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white rounded-xl shadow-md border p-6 mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <a href="{{ url_for('main.profile') }}" class="text-primary hover:text-blue-700 mr-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </a>
+                        <h1 class="text-2xl font-bold text-primary">Edit Education</h1>
+                    </div>
+                </div>
+                <p class="text-gray-600 mt-2">Update your educational background and qualifications.</p>
+            </div>
+
+            <!-- Form -->
+            <div class="bg-white rounded-xl shadow-md border p-6">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Institution -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.institution.label.text }}</label>
+                            {{ form.institution(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.institution.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Degree -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.degree.label.text }}</label>
+                            {{ form.degree(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.degree.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Field of Study -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.field_of_study.label.text }} (Optional)</label>
+                            {{ form.field_of_study(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                        </div>
+                        
+                        <!-- Start Year -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.start_year.label.text }}</label>
+                            {{ form.start_year(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                            {% for error in form.start_year.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- End Year -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.end_year.label.text }}</label>
+                            {{ form.end_year(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent", id="endYear") }}
+                            {% for error in form.end_year.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Currently Studying -->
+                        <div class="md:col-span-2">
+                            <div class="flex items-center">
+                                {{ form.is_current(class="h-4 w-4 text-accent focus:ring-accent border-gray-300 rounded", id="isCurrent") }}
+                                <label for="isCurrent" class="ml-2 block text-sm text-gray-700">{{ form.is_current.label.text }}</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Grade -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.grade.label.text }} (Optional)</label>
+                            {{ form.grade(class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="flex justify-end space-x-3 mt-8">
+                        <a href="{{ url_for('main.profile') }}" class="px-6 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-6 py-2 bg-accent hover:bg-amber-600 text-white rounded-lg font-medium transition-colors">
+                            Update Education
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <script>
+            // Handle currently studying checkbox
+            const isCurrentCheckbox = document.getElementById('isCurrent');
+            const endYearField = document.getElementById('endYear');
+            
+            function toggleEndYear() {
+                if (isCurrentCheckbox.checked) {
+                    endYearField.disabled = true;
+                    endYearField.value = '';
+                    endYearField.classList.add('bg-gray-100');
+                } else {
+                    endYearField.disabled = false;
+                    endYearField.classList.remove('bg-gray-100');
+                }
+            }
+            
+            // Initialize on page load
+            toggleEndYear();
+            
+            isCurrentCheckbox.addEventListener('change', toggleEndYear);
+        </script>
+    {% endcall %}
+</body>
+</html>

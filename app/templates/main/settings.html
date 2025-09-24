@@ -1,0 +1,342 @@
+{% from 'macros/inside_layout.html' import sidebar_layout %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings – InternGenius</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+</head>
+<body class="min-h-full bg-gray-50 text-gray-800">
+    {% include 'partials/flash_messages.html' %}
+    
+    {% call sidebar_layout('Settings', user, 'settings') %}
+        <!-- Settings Header -->
+        <div class="bg-white rounded-xl shadow-sm border p-6 mb-6 reveal" data-reveal>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">Account Settings</h1>
+                    <p class="text-gray-600">Manage your account preferences and privacy settings</p>
+                </div>
+                <div class="hidden sm:block">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="bg-white rounded-xl shadow-sm border mb-6 reveal" data-reveal data-reveal-delay="100">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 px-6">
+                    <button class="settings-tab active border-b-2 border-amber-500 py-4 px-1 text-sm font-medium text-amber-600" data-tab="account">
+                        Account
+                    </button>
+                    <button class="settings-tab border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="notifications">
+                        Notifications
+                    </button>
+                    <button class="settings-tab border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="security">
+                        Security
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Account Tab -->
+            <div id="account-tab" class="tab-content p-6">
+                <form method="POST" class="space-y-6">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Theme Settings -->
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Appearance</h3>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">Theme</label>
+                                {{ form.theme(class_='w-full rounded-lg border-gray-300 focus:border-amber-500 focus:ring-amber-500') }}
+                                <p class="text-xs text-gray-500">Choose your preferred interface theme</p>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation Settings -->
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Recommendations</h3>
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">Frequency</label>
+                                {{ form.recommendation_frequency(class_='w-full rounded-lg border-gray-300 focus:border-amber-500 focus:ring-amber-500') }}
+                                <p class="text-xs text-gray-500">How often to receive AI recommendations</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-200">
+                        <button type="submit" class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div id="notifications-tab" class="tab-content p-6 hidden">
+                <form method="POST" class="space-y-6">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Email Notifications</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900">Internship Recommendations</h4>
+                                        <p class="text-sm text-gray-500">Get notified about new internships matching your profile</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="toggle-switch">
+                                            {{ form.notify_recommendations() }}
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900">Product Updates</h4>
+                                        <p class="text-sm text-gray-500">Stay informed about new features and improvements</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="toggle-switch">
+                                            {{ form.notify_product_updates() }}
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900">Application Updates</h4>
+                                        <p class="text-sm text-gray-500">Get notified about application status changes</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900">Weekly Summary</h4>
+                                        <p class="text-sm text-gray-500">Receive a weekly digest of your activity</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Push Notifications</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900">Instant Alerts</h4>
+                                        <p class="text-sm text-gray-500">Get real-time notifications for urgent updates</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900">Interview Reminders</h4>
+                                        <p class="text-sm text-gray-500">Get reminded before scheduled interviews</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-200">
+                        <button type="submit" class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
+                            Save Notification Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="security-tab" class="tab-content p-6 hidden">
+                <div class="space-y-6">
+                    <!-- Password Change -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Change Password</h3>
+                        <form class="space-y-4 max-w-md">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                                <input type="password" class="w-full rounded-lg border-gray-300 focus:border-amber-500 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                                <input type="password" class="w-full rounded-lg border-gray-300 focus:border-amber-500 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                                <input type="password" class="w-full rounded-lg border-gray-300 focus:border-amber-500 focus:ring-amber-500">
+                            </div>
+                            <button type="submit" class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
+                                Update Password
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Two-Factor Authentication -->
+                    <div class="pt-6 border-t border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Two-Factor Authentication</h3>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900">2FA Status</h4>
+                                    <p class="text-sm text-gray-500">Add an extra layer of security to your account</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        Disabled
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium text-sm">
+                                    Enable 2FA
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Deletion -->
+                    <div class="pt-6 border-t border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Danger Zone</h3>
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <svg class="w-5 h-5 text-red-600 mt-1 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="text-sm font-medium text-red-900 mb-1">Delete Account</h4>
+                                    <p class="text-sm text-red-700 mb-3">Once you delete your account, there is no going back. Please be certain.</p>
+                                    <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 font-medium text-sm">
+                                        Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endcall %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Mobile sidebar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const openSidebarBtn = document.getElementById('open-sidebar');
+            const closeSidebarBtn = document.getElementById('close-sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const mobileSidebar = document.getElementById('mobile-sidebar');
+            const userMenuButton = document.getElementById('user-menu-button');
+            const userDropdown = document.getElementById('user-dropdown');
+
+            // Mobile sidebar toggle
+            if (openSidebarBtn && mobileSidebar && sidebarOverlay) {
+                openSidebarBtn.addEventListener('click', function() {
+                    mobileSidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                });
+
+                closeSidebarBtn.addEventListener('click', function() {
+                    mobileSidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                });
+
+                sidebarOverlay.addEventListener('click', function() {
+                    mobileSidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                });
+            }
+
+            // User dropdown toggle
+            if (userMenuButton && userDropdown) {
+                userMenuButton.addEventListener('click', function() {
+                    userDropdown.classList.toggle('hidden');
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
+                        userDropdown.classList.add('hidden');
+                    }
+                });
+            }
+
+            // Settings tabs functionality
+            const tabButtons = document.querySelectorAll('.settings-tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active', 'border-amber-500', 'text-amber-600');
+                        btn.classList.add('border-transparent', 'text-gray-500');
+                    });
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active', 'border-amber-500', 'text-amber-600');
+                    this.classList.remove('border-transparent', 'text-gray-500');
+                    
+                    // Hide all tab contents
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    // Show target tab content
+                    document.getElementById(targetTab + '-tab').classList.remove('hidden');
+                });
+            });
+
+            // Toggle switches functionality
+            const toggleSwitches = document.querySelectorAll('.toggle-switch input[type="checkbox"]');
+            toggleSwitches.forEach(toggle => {
+                toggle.addEventListener('change', function() {
+                    // You can add custom toggle behavior here
+                    console.log('Toggle changed:', this.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
