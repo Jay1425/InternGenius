@@ -4,6 +4,7 @@ import os
 import json
 from pathlib import Path
 from datetime import datetime
+from sqlalchemy.orm import joinedload
 
 from . import main_bp
 from .forms import ProfileEditForm, UploadPhotoForm, UploadResumeForm, UploadCertificateForm, ExperienceForm, EducationForm, AchievementForm
@@ -499,21 +500,501 @@ def edit_profile():
 @login_required
 @require_profile_complete
 def internships():
-	return render_template("main/internships.html", user=current_user)
+	"""Student internships listing with filtering and search"""
+	from ..models import Internship, CompanyProfile, InternshipApplication
+	from sqlalchemy import or_, and_, func
+	from datetime import date
+	
+	# Get query parameters
+	page = request.args.get('page', 1, type=int)
+	q = request.args.get('q', '').strip()
+	location = request.args.get('location', '').strip()
+	duration = request.args.get('duration', '').strip()
+	stipend = request.args.get('stipend', '').strip()
+	sort = request.args.get('sort', 'latest').strip()
+	per_page = 12
+	
+	# Base query - only active internships with future deadlines.
+	# Explicit joins to avoid AmbiguousForeignKeysError (User has multiple FKs to CompanyProfile through user_id relationships elsewhere)
+	from ..models import User
+	query = Internship.query.join(
+		User, Internship.company_id == User.id
+	).join(
+		CompanyProfile, CompanyProfile.user_id == User.id
+	).filter(
+		Internship.status == 'active',
+		Internship.application_deadline >= date.today(),
+		CompanyProfile.company_verified == True
+	)
+	
+	# Apply search filter
+	if q:
+		query = query.filter(
+			or_(
+				Internship.title.ilike(f'%{q}%'),
+				Internship.description.ilike(f'%{q}%'),
+				CompanyProfile.company_name.ilike(f'%{q}%')
+			)
+		)
+	
+	# Apply location filter
+	if location:
+		query = query.filter(Internship.location.ilike(f'%{location}%'))
+	
+	# Apply duration filter
+	if duration:
+		query = query.filter(Internship.duration.ilike(f'%{duration}%'))
+	
+	# Apply stipend filter (rough categorization)
+	if stipend in ['low', 'mid', 'high']:
+		stipend_conditions = []
+		if stipend == 'low':
+			# Look for numbers < 10000 or "unpaid"
+			stipend_conditions.append(Internship.stipend.ilike('%unpaid%'))
+			stipend_conditions.append(and_(
+				Internship.stipend.regexp_match(r'[0-9]+'),
+				func.cast(func.regexp_replace(Internship.stipend, r'[^0-9]', '', 'g'), db.Integer) < 10000
+			))
+		elif stipend == 'mid':
+			# 10k-25k range
+			stipend_conditions.append(and_(
+				Internship.stipend.regexp_match(r'[0-9]+'),
+				func.cast(func.regexp_replace(Internship.stipend, r'[^0-9]', '', 'g'), db.Integer) >= 10000,
+				func.cast(func.regexp_replace(Internship.stipend, r'[^0-9]', '', 'g'), db.Integer) <= 25000
+			))
+		elif stipend == 'high':
+			# >25k
+			stipend_conditions.append(and_(
+				Internship.stipend.regexp_match(r'[0-9]+'),
+				func.cast(func.regexp_replace(Internship.stipend, r'[^0-9]', '', 'g'), db.Integer) > 25000
+			))
+		if stipend_conditions:
+			query = query.filter(or_(*stipend_conditions))
+	
+	# Apply sorting
+	if sort == 'deadline':
+		query = query.order_by(Internship.application_deadline.asc())
+	elif sort == 'stipend':
+		# Sort by stipend (put unpaid last, then by numeric value desc)
+		query = query.order_by(
+			Internship.stipend.ilike('%unpaid%').asc(),
+			func.cast(func.regexp_replace(Internship.stipend, r'[^0-9]', '', 'g'), db.Integer).desc().nullslast()
+		)
+	else:  # latest
+		query = query.order_by(Internship.created_at.desc())
+	
+	# Paginate results
+	pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+	internships = pagination.items
+	
+	# Get list of internship IDs this student has already applied to
+	applied_ids = set()
+	if current_user.role == 'student':
+		applied_applications = InternshipApplication.query.filter_by(
+			student_id=current_user.id
+		).all()
+		applied_ids = {app.internship_id for app in applied_applications}
+	
+	return render_template("main/internships.html", 
+		user=current_user,
+		internships=internships,
+		pagination=pagination,
+		applied_ids=applied_ids,
+		q=q,
+		location=location,
+		duration=duration,
+		stipend=stipend,
+		sort=sort
+	)
 
 
-@main_bp.route("/recommendations")
+@main_bp.route("/internships/data")
 @login_required
 @require_profile_complete
-def recommendations():
-	return render_template("main/recommendations.html", user=current_user)
+def internships_data():
+	"""JSON endpoint for dynamic internships updates"""
+	from ..models import Internship, CompanyProfile, InternshipApplication
+	from sqlalchemy import or_, and_, func
+	from datetime import date
+	
+	# Get query parameters (same as main route)
+	q = request.args.get('q', '').strip()
+	location = request.args.get('location', '').strip()
+	duration = request.args.get('duration', '').strip()
+	stipend = request.args.get('stipend', '').strip()
+	sort = request.args.get('sort', 'latest').strip()
+	limit = request.args.get('limit', 50, type=int)
+	
+	# Same query logic as main route but return JSON
+	from ..models import User
+	query = Internship.query.join(
+		User, Internship.company_id == User.id
+	).join(
+		CompanyProfile, CompanyProfile.user_id == User.id
+	).filter(
+		Internship.status == 'active',
+		Internship.application_deadline >= date.today(),
+		CompanyProfile.company_verified == True
+	)
+	
+	# Apply filters (same logic)
+	if q:
+		query = query.filter(
+			or_(
+				Internship.title.ilike(f'%{q}%'),
+				Internship.description.ilike(f'%{q}%'),
+				CompanyProfile.company_name.ilike(f'%{q}%')
+			)
+		)
+	if location:
+		query = query.filter(Internship.location.ilike(f'%{location}%'))
+	if duration:
+		query = query.filter(Internship.duration.ilike(f'%{duration}%'))
+	
+	# Apply sorting
+	if sort == 'deadline':
+		query = query.order_by(Internship.application_deadline.asc())
+	elif sort == 'stipend':
+		query = query.order_by(
+			Internship.stipend.ilike('%unpaid%').asc(),
+			func.cast(func.regexp_replace(Internship.stipend, r'[^0-9]', '', 'g'), db.Integer).desc().nullslast()
+		)
+	else:
+		query = query.order_by(Internship.created_at.desc())
+	
+	internships = query.limit(limit).all()
+	
+	# Convert to JSON
+	data = []
+	for it in internships:
+		data.append({
+			'id': it.id,
+			'title': it.title,
+			'company_name': it.company.company_profile.company_name if it.company and it.company.company_profile else it.company.name,
+			'location': it.location,
+			'duration': it.duration,
+			'stipend': it.stipend or '—',
+			'deadline': it.application_deadline.strftime('%b %d, %Y'),
+			'work_type': it.work_type.capitalize(),
+			'description_preview': it.description[:220] + ('...' if len(it.description) > 220 else ''),
+			'skills': it.skills_list[:8],
+			'created_at': it.created_at.isoformat()
+		})
+	
+	return jsonify({
+		'success': True,
+		'internships': data,
+		'total': len(data)
+	})
+
+
+@main_bp.route("/internships/<int:id>")
+@login_required  
+@require_profile_complete
+def internship_detail(id):
+	"""View detailed internship information"""
+	from ..models import Internship, InternshipApplication
+	
+	internship = Internship.query.get_or_404(id)
+	
+	# Check if internship is accessible (active, verified company)
+	if internship.status != 'active' or not internship.company.company_profile.company_verified:
+		flash("This internship is no longer available.", "info")
+		return redirect(url_for('main.internships'))
+	
+	# Check if current user has already applied
+	existing_application = None
+	if current_user.role == 'student':
+		existing_application = InternshipApplication.query.filter_by(
+			internship_id=id,
+			student_id=current_user.id
+		).first()
+	
+	# Get company profile for display
+	company = internship.company.company_profile
+	company_user = internship.company
+	
+	return render_template("main/internship_detail.html",
+		user=current_user,
+		internship=internship,
+		company=company,
+		company_user=company_user,
+		existing_application=existing_application
+	)
+
+
+@main_bp.route("/internships/<int:id>/apply", methods=["POST"])
+@login_required
+@require_profile_complete  
+def apply_internship(id):
+	"""Apply to an internship"""
+	from ..models import Internship, InternshipApplication
+	from datetime import date
+	
+	# Only students can apply
+	if current_user.role != 'student':
+		flash("Only students can apply to internships.", "error")
+		return redirect(url_for('main.internship_detail', id=id))
+	
+	internship = Internship.query.get_or_404(id)
+	
+	# Check if internship is still accepting applications
+	if internship.status != 'active':
+		flash("This internship is no longer active.", "error")
+		return redirect(url_for('main.internship_detail', id=id))
+	
+	if internship.application_deadline < date.today():
+		flash("The application deadline has passed.", "error")
+		return redirect(url_for('main.internship_detail', id=id))
+	
+	# Check if company is verified
+	if not internship.company.company_profile.company_verified:
+		flash("This company is not yet verified.", "error")
+		return redirect(url_for('main.internship_detail', id=id))
+	
+	# Check if user has already applied
+	existing_application = InternshipApplication.query.filter_by(
+		internship_id=id,
+		student_id=current_user.id
+	).first()
+	
+	if existing_application:
+		flash("You have already applied to this internship.", "info")
+		return redirect(url_for('main.internship_detail', id=id))
+	
+	# Create application
+	try:
+		application = InternshipApplication(
+			internship_id=id,
+			student_id=current_user.id,
+			cover_letter="",  # Can be extended later
+			status='pending'
+		)
+		db.session.add(application)
+		db.session.commit()
+		
+		flash(f"Successfully applied to {internship.title}! You can track your application status in the Applications section.", "success")
+		return redirect(url_for('main.applications'))
+		
+	except Exception as e:
+		db.session.rollback()
+		current_app.logger.error(f"Application error: {str(e)}")
+		flash("There was an error submitting your application. Please try again.", "error")
+		return redirect(url_for('main.internship_detail', id=id))
 
 
 @main_bp.route("/applications")
 @login_required
 @require_profile_complete
 def applications():
-	return render_template("main/applications.html", user=current_user)
+	"""View student's internship applications"""
+	from ..models import InternshipApplication, Internship, User, CompanyProfile
+	
+	# Only students can view applications
+	if current_user.role != 'student':
+		flash("Access denied.", "error") 
+		return redirect(url_for('main.dashboard'))
+	
+	page = request.args.get('page', 1, type=int)
+	per_page = 20
+	search = request.args.get('q', '', type=str).strip()
+	status_filter = request.args.get('status', '', type=str).strip().lower()
+	sort = request.args.get('sort', 'applied_desc', type=str)
+
+	# Base query: applications for this student
+	applications_query = InternshipApplication.query.filter_by(student_id=current_user.id).join(
+		Internship, Internship.id == InternshipApplication.internship_id
+	).join(
+		User, User.id == Internship.company_id
+	).join(
+		CompanyProfile, CompanyProfile.user_id == User.id
+	).options(
+		joinedload(InternshipApplication.internship)
+			.joinedload(Internship.company)
+			.joinedload(User.company_profile)
+	).order_by(InternshipApplication.applied_at.desc())
+
+	if search:
+		# Filter by internship title or company name (case-insensitive)
+		search_like = f"%{search.lower()}%"
+		from sqlalchemy import or_, func
+		applications_query = applications_query.filter(
+			or_(
+				func.lower(Internship.title).like(search_like),
+				func.lower(CompanyProfile.company_name).like(search_like)
+			)
+		)
+
+	valid_statuses = {'pending','reviewed','shortlisted','selected','rejected'}
+	if status_filter and status_filter in valid_statuses:
+		applications_query = applications_query.filter(InternshipApplication.status == status_filter)
+
+		# Sorting logic
+		if sort == 'applied_asc':
+			applications_query = applications_query.order_by(InternshipApplication.applied_at.asc())
+		elif sort == 'applied_desc':
+			applications_query = applications_query.order_by(InternshipApplication.applied_at.desc())
+		elif sort == 'status':
+			applications_query = applications_query.order_by(InternshipApplication.status.asc(), InternshipApplication.applied_at.desc())
+		elif sort in ('stipend_desc','stipend_asc'):
+			# Attempt to sort by numeric stipend if pattern matches (extract digits)
+			from sqlalchemy import func, cast, Integer
+			stipend_numeric = func.nullif(func.regexp_replace(Internship.stipend, '[^0-9]', '', 'g'), '') if hasattr(func, 'regexp_replace') else None
+			if stipend_numeric is not None:
+				if sort == 'stipend_desc':
+					applications_query = applications_query.order_by(cast(stipend_numeric, Integer).desc().nullslast(), InternshipApplication.applied_at.desc())
+				else:
+					applications_query = applications_query.order_by(cast(stipend_numeric, Integer).asc().nullsfirst(), InternshipApplication.applied_at.desc())
+			else:
+				# Fallback alphabetical stipend string ordering
+				if sort == 'stipend_desc':
+					applications_query = applications_query.order_by(Internship.stipend.desc().nullslast())
+				else:
+					applications_query = applications_query.order_by(Internship.stipend.asc().nullsfirst())
+		else:
+			applications_query = applications_query.order_by(InternshipApplication.applied_at.desc())
+
+	applications_pagination = applications_query.paginate(page=page, per_page=per_page, error_out=False)
+	
+	applications = applications_pagination.items
+	
+	# Calculate stats for display
+	stats = {
+		'total': InternshipApplication.query.filter_by(student_id=current_user.id).count(),
+		'pending': InternshipApplication.query.filter_by(student_id=current_user.id, status='pending').count(),
+		'reviewed': InternshipApplication.query.filter_by(student_id=current_user.id, status='reviewed').count(),
+		'shortlisted': InternshipApplication.query.filter_by(student_id=current_user.id, status='shortlisted').count(),
+		'selected': InternshipApplication.query.filter_by(student_id=current_user.id, status='selected').count(),
+		'rejected': InternshipApplication.query.filter_by(student_id=current_user.id, status='rejected').count(),
+	}
+	
+	return render_template("main/applications.html",
+		user=current_user,
+		applications=applications,
+		pagination=applications_pagination,
+		stats=stats
+	)
+
+
+@main_bp.route("/applications/data")
+@login_required
+@require_profile_complete
+def applications_data():
+	"""JSON feed for student's internship applications (for dynamic updates)"""
+	if current_user.role != 'student':
+		return jsonify({'error': 'forbidden'}), 403
+	from ..models import InternshipApplication, Internship, User, CompanyProfile
+	page = request.args.get('page', 1, type=int)
+	per_page = request.args.get('per_page', 20, type=int)
+	search = request.args.get('q', '', type=str).strip()
+	status_filter = request.args.get('status', '', type=str).strip().lower()
+	sort = request.args.get('sort', 'applied_desc', type=str)
+
+	query = InternshipApplication.query.filter_by(student_id=current_user.id).join(
+		Internship, Internship.id == InternshipApplication.internship_id
+	).join(
+		User, User.id == Internship.company_id
+	).join(
+		CompanyProfile, CompanyProfile.user_id == User.id
+	)
+
+	from sqlalchemy import or_, func, cast, Integer
+	if search:
+		like = f"%{search.lower()}%"
+		query = query.filter(or_(func.lower(Internship.title).like(like), func.lower(CompanyProfile.company_name).like(like)))
+
+	if status_filter in {'pending','reviewed','shortlisted','selected','rejected'}:
+		query = query.filter(InternshipApplication.status == status_filter)
+
+	# Sorting
+	if sort == 'applied_asc':
+		query = query.order_by(InternshipApplication.applied_at.asc())
+	elif sort == 'applied_desc':
+		query = query.order_by(InternshipApplication.applied_at.desc())
+	elif sort == 'status':
+		query = query.order_by(InternshipApplication.status.asc(), InternshipApplication.applied_at.desc())
+	elif sort in ('stipend_desc','stipend_asc'):
+		stipend_numeric = func.nullif(func.regexp_replace(Internship.stipend, '[^0-9]', '', 'g'), '') if hasattr(func, 'regexp_replace') else None
+		if stipend_numeric is not None:
+			if sort == 'stipend_desc':
+				query = query.order_by(cast(stipend_numeric, Integer).desc().nullslast())
+			else:
+				query = query.order_by(cast(stipend_numeric, Integer).asc().nullsfirst())
+		else:
+			query = query.order_by(Internship.stipend.desc() if sort=='stipend_desc' else Internship.stipend.asc())
+	else:
+		query = query.order_by(InternshipApplication.applied_at.desc())
+
+	pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+
+	items = []
+	for app in pagination.items:
+		internship = app.internship
+		company_profile = internship.company.company_profile if internship and internship.company else None
+		items.append({
+			'id': app.id,
+			'internship_id': internship.id if internship else None,
+			'internship_title': internship.title if internship else None,
+			'company_name': company_profile.company_name if company_profile else None,
+			'logo_url': url_for('company.uploaded_logo', filename=company_profile.logo_url) if company_profile and company_profile.logo_url else None,
+			'applied_at': app.applied_at.isoformat() if app.applied_at else None,
+			'status': app.status,
+			'stipend': internship.stipend if internship else None
+		})
+
+	# Stats (respecting filters except status for granular counts?) keep overall + status breakdown
+	base = InternshipApplication.query.filter_by(student_id=current_user.id)
+	stats = {
+		'total': base.count(),
+		'pending': base.filter_by(status='pending').count(),
+		'reviewed': base.filter_by(status='reviewed').count(),
+		'shortlisted': base.filter_by(status='shortlisted').count(),
+		'selected': base.filter_by(status='selected').count(),
+		'rejected': base.filter_by(status='rejected').count(),
+	}
+
+	return jsonify({
+		'applications': items,
+		'pagination': {
+			'page': pagination.page,
+			'pages': pagination.pages,
+			'per_page': pagination.per_page,
+			'total': pagination.total
+		},
+		'stats': stats,
+		'filters': {
+			'q': search,
+			'status': status_filter,
+			'sort': sort
+		}
+	})
+
+
+@main_bp.route("/recommendations")
+@login_required
+@require_profile_complete
+def recommendations():
+	"""AI-powered internship recommendations for students"""
+	from ..models import Internship, CompanyProfile
+	from datetime import date
+	
+	# Get active internships that match user's profile/interests
+	# This is a placeholder - can be enhanced with ML recommendations
+	from ..models import User
+	suggestions = Internship.query.join(
+		User, Internship.company_id == User.id
+	).join(
+		CompanyProfile, CompanyProfile.user_id == User.id
+	).filter(
+		Internship.status == 'active',
+		Internship.application_deadline >= date.today(),
+		CompanyProfile.company_verified == True
+	).order_by(Internship.created_at.desc()).limit(6).all()
+	
+	return render_template("main/recommendations.html", 
+		user=current_user,
+		suggestions=suggestions
+	)
 
 
 @main_bp.route("/settings", methods=["GET", "POST"])

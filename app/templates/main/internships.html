@@ -5,392 +5,116 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Internships – InternGenius</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
 </head>
 <body class="min-h-full bg-gray-50 text-gray-800">
-    {% include 'partials/flash_messages.html' %}
-    
     {% call sidebar_layout('Internships', user, 'internships') %}
-        <!-- Search and Filters -->
-        <div class="bg-white rounded-xl shadow-sm border p-6 mb-6 reveal" data-reveal>
-            <div class="flex flex-col lg:flex-row gap-4">
-                <!-- Search Bar -->
-                <div class="flex-1">
-                    <div class="relative">
-                        <input type="text" 
-                               class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-amber-500 focus:border-amber-500" 
-                               placeholder="Search internships, companies, or skills...">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Filter Buttons -->
-                <div class="flex flex-wrap gap-3">
-                    <select class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500">
-                        <option>All Categories</option>
-                        <option>Software Development</option>
-                        <option>Data Science</option>
-                        <option>Design</option>
-                        <option>Marketing</option>
-                        <option>Finance</option>
-                    </select>
-                    
-                    <select class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500">
-                        <option>Duration</option>
-                        <option>1-3 months</option>
-                        <option>3-6 months</option>
-                        <option>6+ months</option>
-                    </select>
-                    
-                    <select class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500">
-                        <option>Location</option>
-                        <option>Remote</option>
-                        <option>On-site</option>
-                        <option>Hybrid</option>
-                    </select>
-                    
-                    <button class="px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200">
-                        Search
-                    </button>
+    <form method="GET" class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+        <div class="flex flex-col lg:flex-row gap-4">
+            <div class="flex-1 relative">
+                <input type="text" name="q" value="{{ q }}" placeholder="Search title or company..." class="w-full pl-10 pr-3 py-3 border rounded-lg focus:ring-amber-500 focus:border-amber-500" />
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                    <i class="fas fa-search"></i>
                 </div>
             </div>
-        </div>
-
-        <!-- Results Header -->
-        <div class="flex items-center justify-between mb-6 reveal" data-reveal data-reveal-delay="100">
-            <div>
-                <h2 class="text-xl font-semibold text-gray-900">Available Internships</h2>
-                <p class="text-gray-600">152 opportunities found</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <span class="text-sm text-gray-500">Sort by:</span>
-                <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-amber-500 focus:border-amber-500">
-                    <option>Most Relevant</option>
-                    <option>Newest</option>
-                    <option>Highest Stipend</option>
-                    <option>Company Rating</option>
+            <div class="flex flex-wrap gap-3">
+                <input type="text" name="location" value="{{ location }}" placeholder="Location" class="px-3 py-3 border rounded-lg focus:ring-amber-500 focus:border-amber-500" />
+                <input type="text" name="duration" value="{{ duration }}" placeholder="Duration" class="px-3 py-3 border rounded-lg focus:ring-amber-500 focus:border-amber-500" />
+                <select name="stipend" class="px-3 py-3 border rounded-lg focus:ring-amber-500 focus:border-amber-500">
+                    <option value="">Any Stipend</option>
+                    <option value="low" {% if stipend=='low' %}selected{% endif %}>Low (&lt;10k)</option>
+                    <option value="mid" {% if stipend=='mid' %}selected{% endif %}>Mid (10k-25k)</option>
+                    <option value="high" {% if stipend=='high' %}selected{% endif %}>High (&gt;25k)</option>
                 </select>
+                <select name="sort" class="px-3 py-3 border rounded-lg focus:ring-amber-500 focus:border-amber-500">
+                    <option value="latest" {% if sort=='latest' %}selected{% endif %}>Latest</option>
+                    <option value="deadline" {% if sort=='deadline' %}selected{% endif %}>Deadline</option>
+                    <option value="stipend" {% if sort=='stipend' %}selected{% endif %}>Highest Stipend</option>
+                </select>
+                <button class="px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600">Filter</button>
             </div>
         </div>
+    </form>
 
-        <!-- Internship Cards Grid -->
-        <div class="grid gap-6">
-            <!-- Internship Card 1 -->
-            <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow duration-200 reveal" data-reveal data-reveal-delay="200">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-lg font-semibold text-gray-900">Software Development Intern</h3>
-                                    <p class="text-gray-600">TechCorp India</p>
-                                </div>
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-xl font-semibold">Available Internships</h2>
+            <p class="text-gray-600">{{ pagination.total if pagination else internships|length }} opportunities found</p>
+        </div>
+        {% if internships %}
+        <span class="text-sm text-gray-500">Showing page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% endif %}
+    </div>
+
+    <div class="grid gap-6">
+        {% for it in internships %}
+        <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex-1">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center space-x-3">
+                            {% set company_profile = it.company.company_profile if it.company else None %}
+                            {% if company_profile and company_profile.logo_url %}
+                            <div class="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
+                                <img src="{{ url_for('company.uploaded_logo', filename=company_profile.logo_url) }}" alt="{{ company_profile.company_name }} logo" class="object-cover w-full h-full" loading="lazy">
                             </div>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                ₹25,000/month
-                            </span>
-                        </div>
-                        
-                        <p class="text-gray-700 mb-4">Work on cutting-edge web applications using React, Node.js, and Python. Collaborate with senior developers on real-world projects that impact millions of users.</p>
-                        
-                        <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-4">
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                Remote
-                            </div>
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                6 months
-                            </div>
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                Full-time opportunity
+                            {% else %}
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 font-bold uppercase">{{ (it.company.name[0] if it.company and it.company.name else 'I') }}</div>
+                            {% endif %}
+                            <div>
+                                <a href="{{ url_for('main.internship_detail', id=it.id) }}" class="text-lg font-semibold text-gray-900 hover:text-amber-600">{{ it.title }}</a>
+                                <p class="text-gray-600">{{ it.company.company_profile.company_name if it.company and it.company.company_profile else (it.company.name if it.company else 'Company') }}</p>
                             </div>
                         </div>
-                        
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">React</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Node.js</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Python</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">JavaScript</span>
-                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">{{ it.stipend or '—' }}</span>
                     </div>
-                    
-                    <div class="flex flex-col gap-3 lg:items-end">
-                        <div class="flex items-center">
-                            <div class="flex text-yellow-400">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 text-gray-300 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                            </div>
-                            <span class="ml-1 text-sm text-gray-600">4.8</span>
-                        </div>
-                        <button class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
-                            Apply Now
-                        </button>
-                        <button class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors duration-200 font-medium">
-                            Save for Later
-                        </button>
+                    <p class="text-gray-700 mb-3 line-clamp-3">{{ it.description[:220] }}{% if it.description|length > 220 %}...{% endif %}</p>
+                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+                        <div class="flex items-center"><i class="fas fa-map-marker-alt w-4 mr-1"></i>{{ it.location }}</div>
+                        <div class="flex items-center"><i class="far fa-clock w-4 mr-1"></i>{{ it.duration }}</div>
+                        <div class="flex items-center"><i class="fas fa-calendar-alt w-4 mr-1"></i>Deadline: {{ it.application_deadline.strftime('%b %d, %Y') }}</div>
+                        <div class="flex items-center"><i class="fas fa-bolt w-4 mr-1"></i>{{ it.work_type|capitalize }}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        {% for skill in it.skills_list[:8] %}
+                        <span class="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">{{ skill }}</span>
+                        {% endfor %}
+                        {% if it.skills_list|length > 8 %}
+                        <span class="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-600">+{{ it.skills_list|length - 8 }}</span>
+                        {% endif %}
                     </div>
                 </div>
-            </div>
-
-            <!-- Internship Card 2 -->
-            <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow duration-200 reveal" data-reveal data-reveal-delay="300">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-lg font-semibold text-gray-900">Data Analytics Intern</h3>
-                                    <p class="text-gray-600">DataFlow Solutions</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                                    89% Match
-                                </span>
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                    ₹30,000/month
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <p class="text-gray-700 mb-4">Analyze large datasets to drive business decisions. Work with Python, SQL, and modern BI tools. Gain hands-on experience with machine learning and statistical analysis.</p>
-                        
-                        <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-4">
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                Bangalore
-                            </div>
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                3 months
-                            </div>
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                Mentorship included
-                            </div>
-                        </div>
-                        
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Python</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">SQL</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Tableau</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Statistics</span>
-                        </div>
-                    </div>
-                    
-                    <div class="flex flex-col gap-3 lg:items-end">
-                        <div class="flex items-center">
-                            <div class="flex text-yellow-400">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                            </div>
-                            <span class="ml-1 text-sm text-gray-600">4.9</span>
-                        </div>
-                        <button class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
-                            Apply Now
+                <div class="flex flex-col gap-3 lg:items-end">
+                    <form method="POST" action="{{ url_for('main.apply_internship', id=it.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button {% if it.id in applied_ids %}disabled{% endif %} class="px-6 py-2 rounded-lg font-medium text-white bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                            {% if it.id in applied_ids %}Applied{% else %}Apply{% endif %}
                         </button>
-                        <button class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors duration-200 font-medium">
-                            Save for Later
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Internship Card 3 -->
-            <div class="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow duration-200 reveal" data-reveal data-reveal-delay="400">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-lg font-semibold text-gray-900">UI/UX Design Intern</h3>
-                                    <p class="text-gray-600">CreativeLab</p>
-                                </div>
-                            </div>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                ₹20,000/month
-                            </span>
-                        </div>
-                        
-                        <p class="text-gray-700 mb-4">Design user-centered digital experiences for web and mobile applications. Work with cross-functional teams and learn from senior designers using modern design tools.</p>
-                        
-                        <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-4">
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                Mumbai
-                            </div>
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                4 months
-                            </div>
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                </svg>
-                                Portfolio review
-                            </div>
-                        </div>
-                        
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Figma</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Adobe XD</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Prototyping</span>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">User Research</span>
-                        </div>
-                    </div>
-                    
-                    <div class="flex flex-col gap-3 lg:items-end">
-                        <div class="flex items-center">
-                            <div class="flex text-yellow-400">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                                <svg class="w-4 h-4 text-gray-300 fill-current" viewBox="0 0 24 24">
-                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                </svg>
-                            </div>
-                            <span class="ml-1 text-sm text-gray-600">4.7</span>
-                        </div>
-                        <button class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
-                            Apply Now
-                        </button>
-                        <button class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors duration-200 font-medium">
-                            Save for Later
-                        </button>
-                    </div>
+                    </form>
+                    <a href="{{ url_for('main.internship_detail', id=it.id) }}" class="text-sm text-gray-600 hover:text-gray-900">View Details</a>
                 </div>
             </div>
         </div>
-
-        <!-- Load More -->
-        <div class="text-center mt-8 reveal" data-reveal data-reveal-delay="500">
-            <button class="px-8 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-medium">
-                Load More Internships
-            </button>
+        {% else %}
+        <div class="bg-white border rounded-lg p-12 text-center">
+            <p class="text-gray-500">No internships match your filters yet. Try broadening your search.</p>
         </div>
+        {% endfor %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="mt-10 flex items-center justify-between">
+        <div>
+            <p class="text-sm text-gray-600">Showing {{ (pagination.page-1)*pagination.per_page + 1 }}–{{ (pagination.page-1)*pagination.per_page + internships|length }} of {{ pagination.total }}</p>
+        </div>
+        <div class="flex gap-1">
+            {% for p in range(1, pagination.pages + 1) %}
+            <a href="{{ url_for('main.internships', page=p, q=q, location=location, duration=duration, stipend=stipend, sort=sort) }}" class="px-4 py-2 border rounded-md text-sm font-medium {% if p == pagination.page %}bg-amber-500 text-white border-amber-500{% else %}bg-white hover:bg-gray-50{% endif %}">{{ p }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
     {% endcall %}
-
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script>
-        // Mobile sidebar functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const openSidebarBtn = document.getElementById('open-sidebar');
-            const closeSidebarBtn = document.getElementById('close-sidebar');
-            const sidebarOverlay = document.getElementById('sidebar-overlay');
-            const mobileSidebar = document.getElementById('mobile-sidebar');
-            const userMenuButton = document.getElementById('user-menu-button');
-            const userDropdown = document.getElementById('user-dropdown');
-
-            // Mobile sidebar toggle
-            if (openSidebarBtn && mobileSidebar && sidebarOverlay) {
-                openSidebarBtn.addEventListener('click', function() {
-                    mobileSidebar.classList.remove('-translate-x-full');
-                    sidebarOverlay.classList.remove('hidden');
-                });
-
-                closeSidebarBtn.addEventListener('click', function() {
-                    mobileSidebar.classList.add('-translate-x-full');
-                    sidebarOverlay.classList.add('hidden');
-                });
-
-                sidebarOverlay.addEventListener('click', function() {
-                    mobileSidebar.classList.add('-translate-x-full');
-                    sidebarOverlay.classList.add('hidden');
-                });
-            }
-
-            // User dropdown toggle
-            if (userMenuButton && userDropdown) {
-                userMenuButton.addEventListener('click', function() {
-                    userDropdown.classList.toggle('hidden');
-                });
-
-                // Close dropdown when clicking outside
-                document.addEventListener('click', function(event) {
-                    if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
-                        userDropdown.classList.add('hidden');
-                    }
-                });
-            }
-        });
-    </script>
 </body>
 </html>
